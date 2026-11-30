@@ -25,4 +25,4 @@ HFU_REQUESTER_UID=ATU12345678
 
 # BMF fake company feed, Liste der Scheinunternehmen (FR-DOC-06).
 BMF_FEED_URL=https://service.bmf.gv.at/service/allg/lsu/rss_lsu.asp
-#override arguments they must go Adapter;Message the value is OVERRIDE leave null for no overrides
+#override arguments they must go Adapter;Message over and over again the value is OVERRIDE leave null for no overrides

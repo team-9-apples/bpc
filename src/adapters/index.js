@@ -33,7 +33,7 @@ const FACTORIES = {
 export function createAdapters(env, overrides = {}, options = {}) {
   if (env.OVERRIDE){
     let data= env.OVERRIDE;
-    const mockarray = data.split(" ");
+    const mockarray = data.split(";");
     for (let i = 0; i < (mockarray.length/2); i++) {
       overrides[mockarray[i]] =mock(mockarray[i], async () => ({ state: mockarray[i+1] }));
     }
