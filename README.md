@@ -66,10 +66,12 @@ DI-04 (SCRUM-88): source URLs, keys and passwords are not in the code or in `wra
 | `BMF_FEED_URL` | BMF fake company feed (see BMF feed) |
 | `HFU_URL` | ÖGK AGH web service for the HFU list (see HFU check) |
 | `HFU_REQUESTER_UID` | UID sent as the asking party (`uidAuftraggeber`) with every HFU query |
+| `GISA_URL` | GISA public interface V2 (business licences, see GISA check) |
+| `GISA_API_KEY` | Personal GISA API key, valid one year; every call is logged under its owner |
 
 - Locally: copy `.dev.vars.example` to `.dev.vars`. It already holds the public source URLs; add the Clerk keys. `.dev.vars` is in `.gitignore`. `npm run dev` and `npm run poc` read it.
 - On Cloudflare: `npx wrangler secret put <NAME>` for each variable. Secrets stay set across deploys.
-- A missing value does not crash the Worker: without `VIES_URL` the VIES result is `UNAVAILABLE`, without `HFU_URL` or `HFU_REQUESTER_UID` the HFU result is `UNAVAILABLE`, without `BMF_FEED_URL` the daily fetch is logged as `FAILED`, and without the Clerk keys sign-in does not work.
+- A missing value does not crash the Worker: without `VIES_URL` the VIES result is `UNAVAILABLE`, without `HFU_URL` or `HFU_REQUESTER_UID` the HFU result is `UNAVAILABLE`, without `GISA_URL` or `GISA_API_KEY` the GISA result is `UNAVAILABLE`, without `BMF_FEED_URL` the daily fetch is logged as `FAILED`, and without the Clerk keys sign-in does not work.
 - `test/config.test.js` fails if a URL or key is written into `src/`, `scripts/` or `wrangler.toml`.
 
 ## Organisation registration
