@@ -6,6 +6,9 @@
 CLERK_PUBLISHABLE_KEY=pk_test_...
 CLERK_SECRET_KEY=sk_test_...
 
+#Adapter timeout time
+TIMEOUTMS=10000
+
 # VIES REST service of the European Commission (SI-01).
 VIES_URL=https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number
 # VIES test service, used by `npm run poc -- AT100 --test` (100 = valid, 200 = invalid).
@@ -22,3 +25,4 @@ HFU_REQUESTER_UID=ATU12345678
 
 # BMF fake company feed, Liste der Scheinunternehmen (FR-DOC-06).
 BMF_FEED_URL=https://service.bmf.gv.at/service/allg/lsu/rss_lsu.asp
+#override arguments they must go Adapter;Message the value is OVERRIDE leave null for no overrides

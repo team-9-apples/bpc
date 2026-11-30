@@ -10,7 +10,7 @@ import { createFirmenbuchAdapter } from './firmenbuch.js';
 import { createGisaAdapter } from './gisa.js';
 import { createHfuAdapter } from './hfu.js';
 import { createViesAdapter, splitVat } from './vies.js';
-
+const mock = (source, check) => ({ source, check });
 // Same values as the CHECK constraints on check_results.
 export const SOURCES = ['VIES', 'BMF', 'HFU', 'FIRMENBUCH', 'GISA'];
 export const STATES = ['VALID', 'INVALID', 'NOT_FOUND', 'UNAVAILABLE', 'NOT_APPLICABLE'];
@@ -31,6 +31,13 @@ const FACTORIES = {
 // e.g. { VIES: mockAdapter }, and leaves the others as they are. `options`
 // (e.g. { fetch }) is passed to every adapter.
 export function createAdapters(env, overrides = {}, options = {}) {
+  if (env.OVERRIDE){
+    let data= env.OVERRIDE;
+    const mockarray = data.split(" ");
+    for (let i = 0; i < (mockarray.length/2); i++) {
+      overrides[mockarray[i]] =mock(mockarray[i], async () => ({ state: mockarray[i+1] }));
+    }
+  }
   return SOURCES.map((source) => overrides[source] ?? FACTORIES[source](env, options));
 }
 
@@ -60,7 +67,10 @@ async function runOne(adapter, query, timeoutMs) {
 // SCRUM-42 / SCRUM-105 (CR-10): BMF, HFU, Firmenbuch and GISA cover Austria
 // only. For a partner outside Austria they are not called at all; their
 // checks are stored as NOT_APPLICABLE. VIES covers every EU country.
-export async function runChecks(adapters, query, { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
+export async function runChecks(adapters, query, { timeoutMs = DEFAULT_TIMEOUT_MS } = {},env=null) {
+  if (env){
+    timeoutMs=env.TIMEOUTMS;
+  }
   const isAustrian = splitVat(query.vat)?.countryCode === 'AT';
   return Promise.all(
     adapters.map(async (adapter) => {
