@@ -24,7 +24,7 @@
   </main>
 
   <script>
-    const { t, start, table } = appShell;
+    const { t, start, checkResults } = appShell;
     const s = t.startCheck; // the texts in EN or DE, from /i18n.js (SCRUM-31)
     document.getElementById('title').textContent = s.heading;
     document.getElementById('vat-label').textContent = s.vat;
@@ -74,7 +74,7 @@
           return;
         }
 
-        // Wait for the result, then show one row per source with its state.
+        // Wait for the result, then show it the same way as the request details page (SCRUM-109).
         message.textContent = s.waiting(body.requestId);
         const request = await waitForResult(body.requestId);
         if (!request) {
@@ -82,7 +82,7 @@
           return;
         }
         message.textContent = s.done(body.requestId);
-        result.replaceChildren(table(request.checks.map(({ source, state }) => ({ source, state }))));
+        result.replaceChildren(checkResults(request.checks));
       } catch {
         message.textContent = t.error;
       } finally {

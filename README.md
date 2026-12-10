@@ -193,7 +193,8 @@ The GISA adapter (SCRUM-44, `src/adapters/gisa.js`) asks the GISA public interfa
 - At least one current licence is `VALID` with the company name and, per licence, the GISA number, the licence wording and the site.
 - No licence is `NOT_FOUND` with a reason, and so is a partner without any FN. A non-Austrian partner is `NOT_APPLICABLE` (SCRUM-42).
 - A GISA error (e.g. code 300, key unknown or expired), service down or an answer we do not understand is `UNAVAILABLE`. If no FN was entered and the Firmenbuch check did not answer, GISA is `UNAVAILABLE` too.
-- Only company data is stored, no natural persons. The key in `GISA_API_KEY` is personal and every call is logged under its owner, so it never goes into the code, the chat or a ticket.
+- SCRUM-109 (CR-13, customer decision at the Sprint 3 review): each licence also lists its responsible persons, by **name and role only** (managing director under trade law, tenant, managing director of the tenant). They come from a second call, `GetGewerbeV2` by GISA number, one per licence, at most 4 at a time. Birth date, person ID, addresses and past persons in that answer are dropped in the adapter and never stored (CMP-01). If a lookup fails or would take too long (all lookups must finish within 8.5 s of the check start), that licence has `persons: null` and the licences stay `VALID`; `persons: []` means GISA names nobody.
+- The key in `GISA_API_KEY` is personal and every call is logged under its owner, so it never goes into the code, the chat or a ticket.
 
 The Sprint 1 proof of concept (DI-07, SCRUM-25) loads the live BMF feed into a temporary database and runs one check through all adapters:
 
