@@ -10,7 +10,9 @@
 </head>
 <body>
   <!-- SCRUM-32: only Review Users and Organisation Admins get this page (src/pages.js).
-       Shows GET /api/requests, which only returns the caller's own organisation. -->
+      Shows GET /api/requests, which only returns the caller's own organisation.
+      SCRUM-117: internal IDs (userId, apiTokenId) are not shown; the request
+      number and the details link stay, and the status is shown as a word. -->
   <header id="app-header"></header>
   <main>
     <h1 id="title"></h1>
@@ -18,10 +20,31 @@
   </main>
 
   <script>
-    const { t, start, showList } = appShell;
+   const { t, start, table, el } = appShell;
     document.getElementById('title').textContent = t.pages['requests'];
     start();
-    showList(document.getElementById('content'), '/api/requests', 'requests', r => `/app/request.html?id=${encodeURIComponent(r.id)}`);
+   // SCRUM-117: only the columns a Review User needs, without internal IDs.
+   // A running request has no overall status yet, so it shows 'Running'.
+   const toRow = (r) => ({
+     id: r.id,
+     requestedBy: r.requestedBy,
+     vat: r.vat,
+     fn: r.fn,
+     overallStatus: t.overallStatuses[r.overallStatus] ?? t.statuses[r.status] ?? r.status,
+     startedAt: r.startedAt,
+     completedAt: r.completedAt,
+   });
+   const linkFor = (row) => `/app/request.html?id=${encodeURIComponent(row.id)}`;
+
+   async function loadList() {
+     const content = document.getElementById('content');
+     content.replaceChildren(t.loading);
+     const response = await fetch('/api/requests').catch(() => null);
+     if (!response?.ok) return content.replaceChildren(el('p', { textContent: t.error }));
+     const { requests = [] } = await response.json().catch(() => ({}));
+     content.replaceChildren(table(requests.map(toRow), linkFor));
+   }
+   loadList();
   </script>
 </body>
 </html>
