@@ -110,3 +110,36 @@ test('an error from the API or no connection shows the error text', async () => 
   assert.equal((await openPage({ response: { ok: false, body: {} } })).message, t.error);
   assert.equal((await openPage({ response: null })).message, t.error);
 });
+
+// ---- SCRUM-116: headers as words and dates in Vienna local time ----
+
+test('dates and times are shown in Vienna local time, not as UTC', async () => {
+  const { rows } = await openPage();
+  // 09:52 UTC in December (winter time, UTC+1) is 10:52 in Vienna.
+  assert.equal(rows[0].startedAt, '03.12.2026, 10:52');
+  assert.equal(rows[0].completedAt, '03.12.2026, 10:52');
+  assert.equal(rows[1].startedAt, '03.12.2026, 11:00');
+});
+
+test('summer time is handled: 22:30 UTC on 1 July is 00:30 on 2 July in Vienna', async () => {
+  const summer = { ...API_REQUESTS[0], startedAt: '2026-07-01T22:30:00.000Z' };
+  const { rows } = await openPage({ response: { ok: true, body: { requests: [summer] } } });
+  assert.equal(rows[0].startedAt, '02.07.2026, 00:30');
+});
+
+test('a running request has an empty Completed cell', async () => {
+  const { rows } = await openPage();
+  assert.equal(rows[1].completedAt, '');
+});
+
+test('every column has a heading in English and German, not a field name', async () => {
+  const { rows } = await openPage();
+  for (const language of ['en', 'de']) {
+    const { fields } = texts(language);
+    for (const column of Object.keys(rows[0])) {
+      assert.ok(fields[column], `${language}: no heading for ${column}`);
+      assert.notEqual(fields[column], column, `${language}: ${column} is shown as a field name`);
+    }
+  }
+});
+
