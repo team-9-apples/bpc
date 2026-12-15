@@ -74,15 +74,162 @@
     return el('table', {}, [el('thead', {}, [head]), el('tbody', {}, body)]);
   }
 
-  // One item as name/value pairs; a list of objects inside it (e.g. the check
-  // results of a request) becomes its own table.
+  // One item as name/value pairs; a list of objects inside it becomes its own table.
+  // SCRUM-109: the check results of a request are shown as readable blocks instead.
   function details(item) {
     const list = el('dl');
     for (const [key, value] of Object.entries(item)) {
       const isRows = Array.isArray(value) && value.length > 0 && typeof value[0] === 'object';
-      list.append(el('dt', { textContent: label(key) }), el('dd', {}, [isRows ? table(value) : show(key, value)]));
+      let shown = isRows ? table(value) : show(key, value);
+      if (key === 'checks' && Array.isArray(value)) shown = checkResults(value);
+      list.append(el('dt', { textContent: label(key) }), el('dd', {}, [shown]));
     }
     return list;
+  }
+
+  // ---- SCRUM-109 (FR-CHK-04, FR-CHK-07, CR-13): check results in plain words ----
+  // One block per source with the result as a word, the time of the query, the
+  // reason as a sentence and the source's details as lists, never as JSON.
+  // Used on the request details page and on the start-check page (SCRUM-106).
+  const r = t.results;
+  const locale = lang === 'de' ? 'de-AT' : 'en-GB';
+
+  // '2026-12-10T11:05:00.000Z' -> '10 Dec 2026, 12:05'; '2026-12-10' -> '10 Dec 2026'.
+  // Anything that is not a date is shown as it is.
+  function when(value) {
+    if (value == null || value === '') return '';
+    const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+    const date = new Date(dateOnly ? `${value}T00:00:00` : value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    return dateOnly
+      ? date.toLocaleDateString(locale, { dateStyle: 'medium' })
+      : date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
+  }
+
+  // 'not on the HFU list' -> 'Not on the HFU list.'
+  function sentence(value) {
+    const clean = String(value).trim();
+    if (!clean) return '';
+    const capital = clean[0].toUpperCase() + clean.slice(1);
+    return /[.!?]$/.test(capital) ? capital : `${capital}.`;
+  }
+
+  const DATE_FIELDS = new Set([
+    'queriedAt', 'requestDate', 'fetchedAt', 'publishedAt', 'publishedOn', 'stichtag', 'lastRegisterEntry', 'deletedOn',
+  ]);
+  // Codes inside the details, as words.
+  const DETAIL_WORDS = { listedAs: r.listedAs, foundBy: r.foundBy, status: r.registrationStatuses, role: r.personRoles };
+
+  function value(key, raw) {
+    if (raw == null || raw === '') return null;
+    if (DATE_FIELDS.has(key)) return when(raw);
+    if (typeof raw === 'boolean') return raw ? r.yes : r.no;
+    return DETAIL_WORDS[key]?.[raw] ?? String(raw);
+  }
+
+  // <dl> with the given fields of `data` that have a value; empty ones are left out.
+  function fields(data, keys) {
+    const list = el('dl');
+    for (const key of keys) {
+      const shown = value(key, data?.[key]);
+      if (shown != null) list.append(el('dt', { textContent: label(key) }), el('dd', { textContent: shown }));
+    }
+    return list.childNodes.length ? list : null;
+  }
+
+  // A titled list, e.g. the managers of a company. Nothing if the list is empty.
+  function titledList(title, items, line) {
+    if (!Array.isArray(items) || items.length === 0) return null;
+    return el('div', {}, [el('h4', { textContent: title }), el('ul', {}, items.map((item) => el('li', {}, [].concat(line(item)))))]);
+  }
+
+  // 'Erika Musterfrau – GESCHÄFTSFÜHRER/IN'; the role is a word where we know the code.
+  const nameAndRole = ({ name, role }) => [
+    name ?? r.unknownName,
+    role ? ` – ${DETAIL_WORDS.role[role] ?? role}` : '',
+  ].join('');
+
+  // Anything not covered by a source's own view: plain fields, lists as lists.
+  function generic(data) {
+    const parts = [];
+    const scalars = Object.keys(data).filter(
+      (key) => !['reason', 'note', 'error'].includes(key) && (data[key] == null || typeof data[key] !== 'object'),
+    );
+    parts.push(fields(data, scalars));
+    for (const [key, item] of Object.entries(data)) {
+      if (Array.isArray(item)) {
+        parts.push(titledList(label(key), item, (entry) => (entry && typeof entry === 'object'
+          ? Object.entries(entry).map(([k, v]) => value(k, v)).filter(Boolean).join(' · ')
+          : value(key, entry) ?? '')));
+      } else if (item && typeof item === 'object') {
+        parts.push(el('div', {}, [el('h4', { textContent: label(key) }), generic(item)]));
+      }
+    }
+    return el('div', {}, parts.filter(Boolean));
+  }
+
+  const SOURCE_VIEWS = {
+    VIES: (d) => [fields(d, ['vat', 'name', 'address', 'requestDate'])],
+
+    BMF: (d, state) => [
+      state === 'VALID' ? el('p', { textContent: r.bmfNotListed }) : null,
+      state === 'INVALID' ? el('p', { textContent: r.bmfListed }) : null,
+      fields(d, ['name', 'vat', 'fn', 'publishedOn']),
+      d.list ? fields(d.list, ['fetchedAt', 'publishedAt']) : null,
+    ],
+
+    HFU: (d) => [fields(d, ['uid', 'name', 'address', 'fn', 'listedAs', 'stichtag', 'note'])],
+
+    FIRMENBUCH: (d) => [
+      fields(d, ['name', 'fn', 'foundBy', 'searchedName', 'address', 'seat', 'legalForm']),
+      d.registration ? fields(d.registration, ['status', 'deletedOn']) : null,
+      titledList(label('managers'), d.managers, nameAndRole),
+      titledList(label('owners'), d.owners, nameAndRole),
+      titledList(label('candidates'), d.candidates, (c) => [c.name, c.fn && `FN ${c.fn}`, c.seat].filter(Boolean).join(' · ')),
+      d.dataAge ? el('div', {}, [el('h4', { textContent: label('dataAge') }), fields(d.dataAge, ['queriedAt', 'stichtag', 'lastRegisterEntry'])]) : null,
+    ],
+
+    GISA: (d) => [
+      fields(d, ['name', 'fn', 'foundBy', 'licenceCount']),
+      titledList(label('licences'), d.licences, (licence) => [
+        el('strong', { textContent: licence.wording ?? '' }),
+        el('br'),
+        [licence.gisaNumber && r.gisaNumber(licence.gisaNumber), licence.site].filter(Boolean).join(' · '),
+        licencePersons(licence.persons),
+      ]),
+    ],
+  };
+
+  // CR-13: who is responsible for one licence, by name and role.
+  function licencePersons(persons) {
+    if (persons === undefined) return '';
+    if (persons === null) return el('p', { textContent: r.personsUnavailable });
+    if (persons.length === 0) return el('p', { textContent: r.noPersons });
+    return el('div', {}, [
+      el('span', { textContent: `${label('persons')}:` }),
+      el('ul', {}, persons.map((person) => el('li', { textContent: nameAndRole(person) }))),
+    ]);
+  }
+
+  function checkBlock({ source, state, details: data, queriedAt }) {
+    const d = data && typeof data === 'object' ? data : {};
+    const block = el('section', { className: `check-result state-${String(state).toLowerCase()}` }, [
+      el('h3', { textContent: r.sources[source] ?? source }),
+      el('p', {}, [el('strong', { textContent: show('state', state) }), queriedAt ? ` · ${r.queriedAt(when(queriedAt))}` : '']),
+    ]);
+    if (state !== 'VALID') {
+      const why = d.reason ?? d.note;
+      block.append(el('p', { textContent: why ? r.because(r.stateSentences[state] ?? '', sentence(why)) : r.stateSentences[state] ?? '' }));
+    }
+    const view = SOURCE_VIEWS[source] ?? ((x) => [generic(x)]);
+    block.append(...view(d, state).filter(Boolean));
+    return block;
+  }
+
+  // Every check of a request, one block per source.
+  function checkResults(checks) {
+    if (!checks?.length) return el('p', { textContent: t.empty });
+    return el('div', { className: 'check-results' }, checks.map(checkBlock));
   }
 
   async function load(url) {
@@ -110,5 +257,5 @@
     else container.replaceChildren(el('p', { textContent: status === 404 ? t.notFound : t.error }));
   }
 
-  window.appShell = { lang, t, el, label, show, start, table, details, showList, showItem };
+  window.appShell = { lang, t, el, label, show, start, table, details, checkResults, showList, showItem };
 })();
