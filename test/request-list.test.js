@@ -34,12 +34,22 @@ const API_REQUESTS = [
   },
 ];
 
+// A form field: its value, and for a <select> the options the page put in.
+const field = (value = '') => ({ value, options: [], replaceChildren(...options) { this.options = options; } });
+
 // Runs the page script and returns what it shows: the rows and links passed to
-// table(), or the paragraph shown instead.
-async function openPage({ language = 'en', response = { ok: true, body: { requests: API_REQUESTS } } } = {}) {
+// table(), or the paragraph shown instead. responses: what the fake API answers,
+// one after the other (the last one repeats). shown.urls lists every API call;
+// shown.form is the search form, and shown.submit()/reset() use it.
+async function openPage({ language = 'en', response = { ok: true, body: { requests: API_REQUESTS } }, responses = [response] } = {}) {
   const t = texts(language);
-  const shown = { rows: null, links: null, message: null };
+  const shown = { rows: null, links: null, message: null, urls: [] };
   const content = { replaceChildren: (child) => { if (child?.tag === 'p') shown.message = child.textContent; } };
+  const listeners = {};
+  const form = {
+    q: field(), state: field(), user: field(), from: field(), to: field(),
+    addEventListener: (type, handler) => { listeners[type] = handler; },
+  };
   const appShell = {
     t,
     start: () => {},
@@ -47,17 +57,30 @@ async function openPage({ language = 'en', response = { ok: true, body: { reques
     table: (rows, linkFor) => {
       shown.rows = rows;
       shown.links = rows.map(linkFor);
+      shown.message = null;
       return { tag: 'table' };
     },
   };
   const fetch = async (url) => {
-    assert.equal(url, '/api/requests');
-    if (!response) throw new Error('offline');
-    return { ok: response.ok, json: async () => response.body };
+    shown.urls.push(url);
+    const answer = responses[Math.min(shown.urls.length - 1, responses.length - 1)];
+    if (!answer) throw new Error('offline');
+    return { ok: answer.ok, status: answer.status ?? (answer.ok ? 200 : 500), json: async () => answer.body };
   };
-  const document = { getElementById: (id) => (id === 'content' ? content : {}) };
-  vm.runInNewContext(pageScript, { appShell, fetch, document, encodeURIComponent });
-  await new Promise((resolve) => setImmediate(resolve)); // let loadList() finish
+  const document = {
+    getElementById: (id) => ({ content, 'search-form': form })[id] ?? {},
+    querySelectorAll: () => [],
+  };
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 5)); // let loadList() finish
+  vm.runInNewContext(pageScript, { appShell, fetch, document, encodeURIComponent, URLSearchParams, setTimeout });
+  await settle();
+  shown.form = form;
+  shown.submit = async () => { listeners.submit({ preventDefault() {} }); await settle(); };
+  shown.reset = async () => {
+    for (const name of ['q', 'state', 'user', 'from', 'to']) form[name].value = '';
+    listeners.reset();
+    await settle();
+  };
   return shown;
 }
 
@@ -143,3 +166,65 @@ test('every column has a heading in English and German, not a field name', async
   }
 });
 
+// ---- SCRUM-102: the search form ----
+
+test('the page first loads the whole list without filters', async () => {
+  const { urls } = await openPage();
+  assert.deepEqual(urls, ['/api/requests']);
+});
+
+test('the status filter offers All, Running and the three overall statuses as words', async () => {
+  const { form } = await openPage();
+  assert.deepEqual(form.state.options.map((o) => o.value), ['', 'RUNNING', 'COMPLETE', 'INCOMPLETE', 'ISSUE_FOUND']);
+  assert.deepEqual(form.state.options.map((o) => o.textContent), ['All', 'Running', 'Complete', 'Incomplete', 'Issue found']);
+});
+
+test('the user filter lists everyone who started a request, by name', async () => {
+  const { form } = await openPage();
+  assert.deepEqual(form.user.options.map((o) => [o.value, o.textContent]), [['', 'All'], ['10', 'Anna Huber'], ['11', 'Ben Gruber']]);
+});
+
+test('searching sends only the filled-in fields to the API', async () => {
+  const page = await openPage();
+  page.form.q.value = '  porr ';
+  page.form.state.value = 'ISSUE_FOUND';
+  await page.submit();
+  assert.equal(page.urls.at(-1), '/api/requests?q=porr&state=ISSUE_FOUND');
+});
+
+test('the user and the date range are sent too; the To day is included', async () => {
+  const page = await openPage();
+  page.form.user.value = '10';
+  page.form.from.value = '2026-12-01';
+  page.form.to.value = '2026-12-03';
+  await page.submit();
+  const params = new URL(page.urls.at(-1), 'https://x').searchParams;
+  assert.equal(params.get('user'), '10');
+  // Whole days in the browser's time zone, sent as UTC: from the start of
+  // 1 December up to (not including) the start of 4 December.
+  assert.equal(params.get('from'), new Date('2026-12-01T00:00').toISOString());
+  assert.equal(params.get('to'), new Date('2026-12-04T00:00').toISOString());
+});
+
+test('a search with no result says so instead of showing an empty table', async () => {
+  const page = await openPage({ responses: [{ ok: true, body: { requests: API_REQUESTS } }, { ok: true, body: { requests: [] } }] });
+  page.form.q.value = 'nothing';
+  await page.submit();
+  assert.equal(page.message, 'No requests match your search.');
+});
+
+test('a filter the API refuses shows a hint, not the general error', async () => {
+  const page = await openPage({ responses: [{ ok: true, body: { requests: API_REQUESTS } }, { ok: false, status: 400, body: { error: 'INVALID_FILTER' } }] });
+  page.form.q.value = 'x';
+  await page.submit();
+  assert.equal(page.message, 'Please check the search and filters.');
+});
+
+test('Show all empties the form and loads the whole list again', async () => {
+  const page = await openPage();
+  page.form.q.value = 'porr';
+  await page.submit();
+  await page.reset();
+  assert.equal(page.urls.at(-1), '/api/requests');
+  assert.equal(page.rows.length, 2);
+});
