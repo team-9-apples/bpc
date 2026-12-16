@@ -125,7 +125,7 @@ const insertResultSql =
  * SCRUM-22: the same batch logs one SOURCE_CALL per source that was asked and
  * one REQUEST_COMPLETED, in the name of whoever started the request.
  * */
-export async function runAndSaveChecks({ db, adapters, now = () => new Date() }, requestId) {
+export async function runAndSaveChecks({ db, adapters, now = () => new Date(),timeoutMs }, requestId) {
   // 1. Read back what was asked: the partner identifiers stored by startCheck,
   // and who asked, so the log names the same user and token (QS-OBS-02).
   const request = await db
@@ -136,7 +136,7 @@ export async function runAndSaveChecks({ db, adapters, now = () => new Date() },
     throw new Error(`Request ${requestId} not found`);
   }
   // 2. Ask every source. runChecks never throws: a source that fails is UNAVAILABLE.
-  const results = await runChecks(adapters, { vat: request.input_vat, fn: request.input_fn });
+  const results = await runChecks(adapters, { vat: request.input_vat, fn: request.input_fn },{timeoutMs});
 
   // 3. Save one row per check, and mark the request as completed.
   const rows = results.map((result) => {
