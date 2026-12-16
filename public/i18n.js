@@ -240,6 +240,19 @@
         confirmRevoke: (name) => `Revoke token "${name}"? Programs using it will be refused from their next call. This cannot be undone.`,
         revoked: (name) => `Token "${name}" revoked.`,
       },
+      // SCRUM-102: search and filters above the request list
+      requestList: {
+        search: 'Search (VAT number, FN or company name)',
+        state: 'Status',
+        user: 'Requested by',
+        from: 'From',
+        to: 'To',
+        any: 'All',
+        submit: 'Search',
+        reset: 'Show all',
+        noMatch: 'No requests match your search.',
+        invalid: 'Please check the search and filters.',
+      },
     },
 
     de: {
@@ -461,6 +474,19 @@
         revoke: 'Widerrufen',
         confirmRevoke: (name) => `Token „${name}“ widerrufen? Programme, die ihn verwenden, werden ab dem nächsten Aufruf abgewiesen. Das kann nicht rückgängig gemacht werden.`,
         revoked: (name) => `Token „${name}“ widerrufen.`,
+      },
+      // SCRUM-102: Suche und Filter über der Anfragenliste
+      requestList: {
+        search: 'Suche (UID-Nummer, FN oder Firmenname)',
+        state: 'Status',
+        user: 'Angefragt von',
+        from: 'Von',
+        to: 'Bis',
+        any: 'Alle',
+        submit: 'Suchen',
+        reset: 'Alle anzeigen',
+        noMatch: 'Keine Anfragen passen zu Ihrer Suche.',
+        invalid: 'Bitte prüfen Sie Suche und Filter.',
       },
     },
   };
