@@ -85,6 +85,7 @@
   function renderFooter() {
     if (document.querySelector('.app-footer')) return;
     document.body.append(el('footer', { className: 'app-footer' }, [
+      el('p', { textContent: t.disclaimer }),   // CMP-03 / SCRUM-85
       el('p', { textContent: t.appName }),
     ]));
   }

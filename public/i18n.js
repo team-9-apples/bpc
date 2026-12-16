@@ -62,6 +62,8 @@
       notRegistered: 'This account does not belong to a registered organisation yet.',
       logout: 'Log out',
       switchLanguage: 'Deutsch',   // in en
+      // CMP-03: shown in the footer of every page under /app/
+      disclaimer: 'Results are for information only. Your organisation remains responsible for its own business decisions.',
       forbidden: 'Your role is not allowed to open that page.',
       noPages: 'There are no pages for your role.',
       pages: {
@@ -308,6 +310,7 @@
       notRegistered: 'Dieses Konto gehört noch zu keiner registrierten Organisation.',
       logout: 'Abmelden',
       switchLanguage: 'English',   // in de
+      disclaimer: 'Die Ergebnisse dienen nur zur Information. Ihre Organisation bleibt für ihre geschäftlichen Entscheidungen selbst verantwortlich.',
       forbidden: 'Ihre Rolle darf diese Seite nicht öffnen.',
       noPages: 'Für Ihre Rolle gibt es keine Seiten.',
       pages: {

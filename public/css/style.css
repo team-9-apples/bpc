@@ -181,4 +181,8 @@ main {
 
 .app-footer p {
     margin: 0;
+
+    .app-footer p+p {
+        margin-top: var(--space-1);
+    }
 }
