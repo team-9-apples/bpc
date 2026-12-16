@@ -14,7 +14,11 @@ import { createViesAdapter, splitVat } from './vies.js';
 // Same values as the CHECK constraints on check_results.
 export const SOURCES = ['VIES', 'BMF', 'HFU', 'FIRMENBUCH', 'GISA'];
 export const STATES = ['VALID', 'INVALID', 'NOT_FOUND', 'UNAVAILABLE', 'NOT_APPLICABLE'];
-
+try {
+  process.loadEnvFile('../../.dev.vars');
+} catch {
+  // No .dev.vars: use the shell environment only.
+}
 // One adapter per source. QS-PRF-01 allows 15 s for a whole request, so a
 // single source gets less than that.
 const DEFAULT_TIMEOUT_MS = 10_000;
@@ -66,7 +70,11 @@ async function runOne(adapter, query, timeoutMs) {
 // in parallel as before. VIES itself is still called only once.
 // SCRUM-44: the same way, the Firmenbuch result is handed on as query.firmenbuch,
 // because GISA can only be searched by FN. Firmenbuch is still called only once.
-export async function runChecks(adapters, query, { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
+export async function runChecks(adapters, query, { timeoutMs = DEFAULT_TIMEOUT_MS } = {},env_override=0) {
+  if (env_override === 1){
+    if (process.env.TIMOUTMS>0){
+    timeoutMs=process.env.TIMOUTMS;
+  }}
   const isAustrian = splitVat(query.vat)?.countryCode === 'AT';
   const viesAdapter = adapters.find((adapter) => adapter.source === 'VIES');
   const viesResult = viesAdapter ? runOne(viesAdapter, query, timeoutMs) : Promise.resolve(null);
