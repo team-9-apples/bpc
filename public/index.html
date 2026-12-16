@@ -16,20 +16,20 @@
 
     .buttons a {
       padding: 0.6rem 1.2rem;
-      border: 1px solid #1a4d8f;
+      border: 1px solid var(--primary);
       border-radius: 6px;
       text-decoration: none;
       font: inherit;
     }
 
     #register {
-      background: #1a4d8f;
+      background: var(--primary);
       color: #fff;
     }
 
     #login {
       background: #fff;
-      color: #1a4d8f;
+      color: var(--primary);
     }
   </style>
 </head>
@@ -38,17 +38,19 @@
   <!-- SCRUM-30 (UI-01): start page with a Register and a Login button. It needs no
        sign-in. Register opens the organisation registration (FR-ORG-01); Login opens
        the Clerk sign-in, which sends a signed-in user on to /app/ (UI-05). -->
-  <h1>BizPartnerCheck</h1>
-  <p id="intro"></p>
+  <main class="hero">
+    <h1>BizPartnerCheck</h1>
+    <p id="intro"></p>
 
-  <p class="buttons">
-    <a href="/register" id="register" role="button"></a>
-    <a href="/login" id="login" role="button"></a>
-  </p>
-  <!-- Shown in addition when this browser is already signed in. -->
-  <p id="signed-in" hidden><a href="/app/" id="open-app"></a></p>
+    <p class="buttons">
+      <a href="/register" id="register" role="button"></a>
+      <a href="/login" id="login" role="button"></a>
+    </p>
+    <!-- Shown in addition when this browser is already signed in. -->
+    <p id="signed-in" hidden><a href="/app/" id="open-app"></a></p>
+  </main>
 
-  <footer><small><span id="status-label"></span> <span id="status">…</span></small></footer>
+  <footer class="app-footer"><small><span id="status-label"></span> <span id="status">…</span></small></footer>
 
   <script>
     // SCRUM-31: the texts in EN or DE come from /i18n.js.

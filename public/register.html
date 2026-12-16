@@ -13,37 +13,39 @@
 <body>
   <!-- SCRUM-12 (FR-ORG-01): free registration of an organisation and its first
        Organisation Admin. No payment data is asked for. -->
-  <h1 id="title"></h1>
-  <p id="intro"></p>
+  <main class="narrow">
+    <h1 id="title"></h1>
+    <p id="intro"></p>
 
-  <form id="register-form" novalidate>
-    <fieldset>
-      <legend id="organisation-legend"></legend>
-      <label><span id="organisationName-label"></span><br><input name="organisationName" required maxlength="200"
-          autocomplete="organization"></label>
-      <small data-error-for="organisationName"></small><br>
-      <label><span id="organisationNumber-label"></span><br><input name="organisationNumber" required
-          placeholder="FN 123456a"></label>
-      <small data-error-for="organisationNumber"></small>
-    </fieldset>
-    <fieldset>
-      <legend id="admin-legend"></legend>
-      <label><span id="firstName-label"></span><br><input name="firstName" required maxlength="200"
-          autocomplete="given-name"></label>
-      <small data-error-for="firstName"></small><br>
-      <label><span id="lastName-label"></span><br><input name="lastName" required maxlength="200"
-          autocomplete="family-name"></label>
-      <small data-error-for="lastName"></small><br>
-      <label><span id="email-label"></span><br><input type="email" name="email" required autocomplete="email"></label>
-      <small data-error-for="email"></small>
-    </fieldset>
-    <p><button type="submit" id="register-button"></button></p>
-  </form>
+    <form id="register-form" novalidate>
+      <fieldset>
+        <legend id="organisation-legend"></legend>
+        <label><span id="organisationName-label"></span><br><input name="organisationName" required maxlength="200"
+            autocomplete="organization"></label>
+        <small data-error-for="organisationName"></small><br>
+        <label><span id="organisationNumber-label"></span><br><input name="organisationNumber" required
+            placeholder="FN 123456a"></label>
+        <small data-error-for="organisationNumber"></small>
+      </fieldset>
+      <fieldset>
+        <legend id="admin-legend"></legend>
+        <label><span id="firstName-label"></span><br><input name="firstName" required maxlength="200"
+            autocomplete="given-name"></label>
+        <small data-error-for="firstName"></small><br>
+        <label><span id="lastName-label"></span><br><input name="lastName" required maxlength="200"
+            autocomplete="family-name"></label>
+        <small data-error-for="lastName"></small><br>
+        <label><span id="email-label"></span><br><input type="email" name="email" required autocomplete="email"></label>
+        <small data-error-for="email"></small>
+      </fieldset>
+      <p><button type="submit" id="register-button"></button></p>
+    </form>
 
-  <p id="message" role="status"></p>
-  <!-- SCRUM-104: after registering, the admin creates the Clerk account with the same
-       e-mail address; Clerk e-mails a verification code that is entered here (FR-ORG-02). -->
-  <div id="sign-up"></div>
+    <p id="message" role="status"></p>
+    <!-- SCRUM-104: after registering, the admin creates the Clerk account with the same
+         e-mail address; Clerk e-mails a verification code that is entered here (FR-ORG-02). -->
+    <div id="sign-up"></div>
+  </main>
 
   <script>
     // SCRUM-31: the texts in EN or DE come from /i18n.js.
