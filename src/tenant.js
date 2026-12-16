@@ -65,6 +65,21 @@ export function requestFilters(params) {
 // Makes % and _ in a search text plain characters for LIKE ... ESCAPE '\'.
 const escapeLike = (text) => text.replace(/[\\%_]/g, (char) => `\\${char}`);
 
+// A search text as a GLOB pattern that ignores upper and lower case for every
+// letter, also Ö/ö, Ä/ä, Ü/ü (LIKE only does that for A-Z). "Pö" -> "*[pP][öÖ]*".
+// *, ? and [ are plain characters, so a search cannot act as a wildcard.
+function anyCaseGlob(text) {
+  const pattern = [...text]
+    .map((char) => {
+      const lower = char.toLowerCase();
+      const upper = char.toUpperCase();
+      if (lower !== upper && lower.length === 1 && upper.length === 1) return `[${lower}${upper}]`;
+      return '*?['.includes(char) ? `[${char}]` : char;
+    })
+    .join('');
+  return `*${pattern}*`;
+}
+
 /** The requests of the organisation, newest first; filters from requestFilters(). */
 export async function listRequests({ db }, organisationId, filters = {}) {
   // The organisation is always the first condition, so a search never reaches
@@ -80,8 +95,8 @@ export async function listRequests({ db }, organisationId, filters = {}) {
     const code = filters.q.replace(/\s/g, '').replace(/^fn(?=\d)/i, '');
     where.push(`(r.input_vat LIKE ? ESCAPE '\\' OR r.input_fn LIKE ? ESCAPE '\\' OR EXISTS (
       SELECT 1 FROM check_results c WHERE c.request_id = r.id AND json_valid(c.details)
-        AND json_extract(c.details, '$.name') LIKE ? ESCAPE '\\'))`);
-    values.push(`%${escapeLike(code)}%`, `%${escapeLike(code)}%`, `%${escapeLike(filters.q)}%`);
+        AND json_extract(c.details, '$.name') GLOB ?))`);
+    values.push(`%${escapeLike(code)}%`, `%${escapeLike(code)}%`, anyCaseGlob(filters.q));
   }
   if (filters.state === 'RUNNING') {
     where.push("r.status = 'RUNNING'");

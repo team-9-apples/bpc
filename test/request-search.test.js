@@ -78,6 +78,22 @@ test('search by company name: the name VIES or the Firmenbuch returned, any case
   assert.deepEqual((await search(db, 'q=strabag')).ids, [2]);
 });
 
+test('company names with umlauts are found in any case', async () => {
+  const db = setup();
+  db.prepare("INSERT INTO requests (id, organisation_id, user_id, input_vat, status, started_at) VALUES (5, 1, 10, 'ATU33333333', 'RUNNING', '2026-12-05T09:00:00.000Z')").run();
+  db.prepare(`INSERT INTO check_results (request_id, source, state, details, queried_at) VALUES (5, 'VIES', 'VALID', '{"name":"Österreichische Post AG"}', '2026-12-05T09:00:01.000Z')`).run();
+  for (const q of ['österreichische', 'ÖSTERREICHISCHE', 'Österreichische', 'post ag', 'REICH']) {
+    assert.deepEqual((await search(db, 'q=' + encodeURIComponent(q))).ids, [5], q);
+  }
+});
+
+test('* ? and [ in the search are plain characters, not wildcards', async () => {
+  const db = setup();
+  for (const q of ['*', '?', '[', 'P*R', 'P?RR']) {
+    assert.deepEqual((await search(db, 'q=' + encodeURIComponent(q))).ids, [], q);
+  }
+});
+
 test('% and _ in the search are plain characters, not wildcards', async () => {
   const db = setup();
   assert.deepEqual((await search(db, 'q=' + encodeURIComponent('100% Bau_'))).ids, [2]);
