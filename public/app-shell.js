@@ -25,6 +25,11 @@
     return typeof value === 'object' ? JSON.stringify(value) : String(value);
   }
 
+  // SCRUM-115: loading, empty, error and success texts all look the same on every page.
+  // kind: undefined (neutral), 'error' or 'success'.
+  const message = (value, kind) =>
+    el('p', { className: kind ? `message message-${kind}` : 'message', textContent: value });
+
   // SCRUM-31: a field name from the API as a heading, e.g. overallStatus -> 'Overall status'.
   const label = (key) => t.fields[key] ?? key;
 
@@ -92,7 +97,7 @@
 
   // A table with one column per field of the first row; linkFor(row) adds a details link.
   function table(rows, linkFor) {
-    if (!rows.length) return el('p', { textContent: t.empty });
+    if (!rows.length) return message(t.empty);
     const columns = Object.keys(rows[0]);
     const head = el('tr', {}, columns.map((c) => el('th', { textContent: label(c) })));
     if (linkFor) head.append(el('th'));
@@ -258,7 +263,7 @@
 
   // Every check of a request, one block per source.
   function checkResults(checks) {
-    if (!checks?.length) return el('p', { textContent: t.empty });
+    if (!checks?.length) return message(t.empty);
     return el('div', { className: 'check-results' }, checks.map(checkBlock));
   }
 
@@ -274,18 +279,18 @@
 
   // GET url -> { [key]: [...] } shown as a table in container.
   async function showList(container, url, key, linkFor) {
-    container.replaceChildren(t.loading);
+    container.replaceChildren(message(t.loading));
     const { ok, body } = await load(url);
-    container.replaceChildren(ok ? table(body[key] ?? [], linkFor) : el('p', { textContent: t.error }));
+    container.replaceChildren(ok ? table(body[key] ?? [], linkFor) : message(t.error, 'error'));
   }
 
   // GET url -> { [key]: {...} } shown as details in container.
   async function showItem(container, url, key) {
-    container.replaceChildren(t.loading);
+    container.replaceChildren(message(t.loading));
     const { ok, status, body } = await load(url);
     if (ok && body[key]) container.replaceChildren(details(body[key]));
-    else container.replaceChildren(el('p', { textContent: status === 404 ? t.notFound : t.error }));
+    else container.replaceChildren(message(status === 404 ? t.notFound : t.error, 'error'));
   }
 
-  window.appShell = { lang, t, el, label, show, start, table, details, checkResults, showList, showItem };
+  window.appShell = { lang, t, el, label, show, message, start, table, details, checkResults, showList, showItem };
 })();

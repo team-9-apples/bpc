@@ -186,3 +186,157 @@ main {
         margin-top: var(--space-1);
     }
 }
+
+/* 7. BUTTONS – main action is blue, everything else is outlined */
+button {
+    font: inherit;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius);
+    background: var(--primary);
+    color: #fff;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* secondary buttons: reset, header, and buttons inside tables (Remove, Revoke) */
+button[type="reset"],
+.app-account button,
+td button {
+    background: var(--bg);
+    color: var(--primary);
+}
+
+button[type="reset"]:hover,
+.app-account button:hover,
+td button:hover {
+    background: var(--surface);
+    color: var(--primary-dark);
+}
+
+.app-account button {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--text-sm);
+}
+
+/* 8. FORMS – label above its field */
+label {
+    display: block;
+    margin-bottom: var(--space-3);
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+    display: block;
+    width: 100%;
+    max-width: 24rem;
+    margin-top: var(--space-1);
+    padding: var(--space-2);
+    font: inherit;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary);
+}
+
+form {
+    margin-bottom: var(--space-4);
+}
+
+form button+button {
+    margin-left: var(--space-2);
+}
+
+/* the search form on Requests: fields side by side, wrapping on a phone */
+#search-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-2) var(--space-3);
+}
+
+#search-form label {
+    margin: 0;
+}
+
+#search-form input,
+#search-form select {
+    max-width: 14rem;
+}
+
+/* 9. TABLES – a wide table scrolls by itself, the page doesn't */
+table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    margin-bottom: var(--space-4);
+}
+
+th,
+td {
+    text-align: left;
+    vertical-align: top;
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    background: var(--surface);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+tbody tr:hover {
+    background: var(--surface);
+}
+
+/* 10. MESSAGES – loading, empty, error, success */
+.message {
+    padding: var(--space-2) var(--space-3);
+    border-left: 4px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+}
+
+.message-error {
+    border-left-color: var(--error);
+    background: #fef2f2;
+    color: var(--error);
+}
+
+/* ~6:1 */
+.message-success {
+    border-left-color: var(--success);
+    background: #f0fdf4;
+    color: var(--success);
+}
+
+/* ~6.6:1 */
+
+/* an empty message line takes no space */
+.message:empty {
+    display: none;
+}
+
+/* the <br>s between the fields aren't needed now that labels are blocks */
+form>br {
+    display: none;
+}
