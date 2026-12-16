@@ -90,21 +90,3 @@ test('a source that answers too late or with an unknown state is UNAVAILABLE', a
     ],
   );
 });
-
-
-/*test('Changing unavailable status with .dev.vars', async () => {
-  const results = await runChecks(
-      [
-        mock('VIES', () => new Promise(() => {})),
-      ],
-      query,
-      { timeoutMs: 20 }.env_override=1
-  );
-  console.log(results.map(({ source, state, details }) => ({ source, state, details })))
-  assert.deepEqual(
-      results.map(({ source, state, details }) => ({ source, state, details })),
-      [
-        { source: 'VIES', state: 'UNAVAILABLE', details: { reason: 'No answer within 10000 ms' } },
-      ],
-  );
-});*/
