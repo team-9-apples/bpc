@@ -6,6 +6,10 @@
 CLERK_PUBLISHABLE_KEY=pk_test_...
 CLERK_SECRET_KEY=sk_test_...
 
+
+#Adapter timeout time, cannot be over 10s due to the inbuilt timeout of the adapters
+TIMEOUT_MS=10000
+
 # VIES REST service of the European Commission (SI-01).
 VIES_URL=https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number
 # VIES test service, used by `npm run poc -- AT100 --test` (100 = valid, 200 = invalid).

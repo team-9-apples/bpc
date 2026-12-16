@@ -117,7 +117,7 @@ async function startCheckRoute(request, env, ctx) {
 
   if (!result.ok) return json({ error: result.error }, result.error === 'FORBIDDEN' ? 403 : 400);
   // for scrum-56; run the checks after answering, so the caller gets the ID at once.
-  const run = runAndSaveChecks({ db: env.DB, adapters: createAdapters(env) }, result.requestId).catch((error) =>
+  const run = runAndSaveChecks({ db: env.DB, adapters: createAdapters(env),  timeoutMs: Number(env.TIMEOUT_MS) || undefined }, result.requestId).catch((error) =>
     console.error(`Checks for request ${result.requestId} failed: ${error.message}`),
   );
   // the tests call the worker without ctx, so they wait for the checks instead.
