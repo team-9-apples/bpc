@@ -1,12 +1,15 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/css/style.css">
   <title>BizPartnerCheck – Register</title>
   <script src="/i18n.js"></script>
   <script src="/clerk.js"></script>
 </head>
+
 <body>
   <!-- SCRUM-12 (FR-ORG-01): free registration of an organisation and its first
        Organisation Admin. No payment data is asked for. -->
@@ -16,16 +19,20 @@
   <form id="register-form" novalidate>
     <fieldset>
       <legend id="organisation-legend"></legend>
-      <label><span id="organisationName-label"></span><br><input name="organisationName" required maxlength="200" autocomplete="organization"></label>
+      <label><span id="organisationName-label"></span><br><input name="organisationName" required maxlength="200"
+          autocomplete="organization"></label>
       <small data-error-for="organisationName"></small><br>
-      <label><span id="organisationNumber-label"></span><br><input name="organisationNumber" required placeholder="FN 123456a"></label>
+      <label><span id="organisationNumber-label"></span><br><input name="organisationNumber" required
+          placeholder="FN 123456a"></label>
       <small data-error-for="organisationNumber"></small>
     </fieldset>
     <fieldset>
       <legend id="admin-legend"></legend>
-      <label><span id="firstName-label"></span><br><input name="firstName" required maxlength="200" autocomplete="given-name"></label>
+      <label><span id="firstName-label"></span><br><input name="firstName" required maxlength="200"
+          autocomplete="given-name"></label>
       <small data-error-for="firstName"></small><br>
-      <label><span id="lastName-label"></span><br><input name="lastName" required maxlength="200" autocomplete="family-name"></label>
+      <label><span id="lastName-label"></span><br><input name="lastName" required maxlength="200"
+          autocomplete="family-name"></label>
       <small data-error-for="lastName"></small><br>
       <label><span id="email-label"></span><br><input type="email" name="email" required autocomplete="email"></label>
       <small data-error-for="email"></small>
@@ -43,8 +50,8 @@
     const t = i18n.t.register;
     document.title = `BizPartnerCheck – ${t.title}`;
     for (const [id, key] of [['title', 'title'], ['intro', 'intro'], ['organisation-legend', 'organisation'],
-      ['admin-legend', 'admin'], ['register-button', 'register'],
-      ...['organisationName', 'organisationNumber', 'firstName', 'lastName', 'email'].map((name) => [`${name}-label`, name])]) {
+    ['admin-legend', 'admin'], ['register-button', 'register'],
+    ...['organisationName', 'organisationNumber', 'firstName', 'lastName', 'email'].map((name) => [`${name}-label`, name])]) {
       document.getElementById(id).textContent = t[key];
     }
 
@@ -88,4 +95,5 @@
     });
   </script>
 </body>
+
 </html>

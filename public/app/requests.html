@@ -1,13 +1,16 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/css/style.css">
   <title>BizPartnerCheck – Requests</title>
   <script src="/i18n.js"></script>
   <script src="/clerk.js"></script>
   <script src="/app-shell.js"></script>
 </head>
+
 <body>
   <!-- SCRUM-32: only Review Users and Organisation Admins get this page (src/pages.js).
        Shows GET /api/requests, which only returns the caller's own organisation. -->
@@ -24,4 +27,5 @@
     showList(document.getElementById('content'), '/api/requests', 'requests', r => `/app/request.html?id=${encodeURIComponent(r.id)}`);
   </script>
 </body>
+
 </html>

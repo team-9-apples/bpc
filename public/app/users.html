@@ -1,13 +1,16 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/css/style.css">
   <title>BizPartnerCheck – Users</title>
   <script src="/i18n.js"></script>
   <script src="/clerk.js"></script>
   <script src="/app-shell.js"></script>
 </head>
+
 <body>
   <!-- SCRUM-32: only Organisation Admins get this page (src/pages.js).
        Shows GET /api/users, which only returns the caller's own organisation.
@@ -19,9 +22,12 @@
 
     <h2 id="form-title"></h2>
     <form id="user-form">
-      <label><span data-text="firstName"></span> <input name="firstName" required maxlength="200" autocomplete="off"></label><br>
-      <label><span data-text="lastName"></span> <input name="lastName" required maxlength="200" autocomplete="off"></label><br>
-      <label><span data-text="email"></span> <input name="email" type="email" required maxlength="254" autocomplete="off"></label><br>
+      <label><span data-text="firstName"></span> <input name="firstName" required maxlength="200"
+          autocomplete="off"></label><br>
+      <label><span data-text="lastName"></span> <input name="lastName" required maxlength="200"
+          autocomplete="off"></label><br>
+      <label><span data-text="email"></span> <input name="email" type="email" required maxlength="254"
+          autocomplete="off"></label><br>
       <label><span data-text="role"></span>
         <select name="role">
           <option value="REQUEST_USER"></option>
@@ -120,4 +126,5 @@
     });
   </script>
 </body>
+
 </html>

@@ -1,17 +1,39 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/css/style.css">
   <title>BizPartnerCheck</title>
   <script src="/i18n.js"></script>
   <style>
-    .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-    .buttons a { padding: 0.6rem 1.2rem; border: 1px solid #1a4d8f; border-radius: 6px; text-decoration: none; font: inherit; }
-    #register { background: #1a4d8f; color: #fff; }
-    #login { background: #fff; color: #1a4d8f; }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .buttons a {
+      padding: 0.6rem 1.2rem;
+      border: 1px solid #1a4d8f;
+      border-radius: 6px;
+      text-decoration: none;
+      font: inherit;
+    }
+
+    #register {
+      background: #1a4d8f;
+      color: #fff;
+    }
+
+    #login {
+      background: #fff;
+      color: #1a4d8f;
+    }
   </style>
 </head>
+
 <body>
   <!-- SCRUM-30 (UI-01): start page with a Register and a Login button. It needs no
        sign-in. Register opens the organisation registration (FR-ORG-01); Login opens
@@ -42,7 +64,7 @@
         document.getElementById('open-app').textContent = t.openApp(body.user);
         document.getElementById('signed-in').hidden = false;
       })
-      .catch(() => {});
+      .catch(() => { });
 
     fetch('/api/health')
       .then((response) => response.json())
@@ -50,4 +72,5 @@
       .catch(() => { document.getElementById('status').textContent = t.unreachable; });
   </script>
 </body>
+
 </html>

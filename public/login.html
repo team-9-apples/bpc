@@ -1,12 +1,15 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/css/style.css">
   <title>BizPartnerCheck – Log in</title>
   <script src="/i18n.js"></script>
   <script src="/clerk.js"></script>
 </head>
+
 <body>
   <!-- SCRUM-104 / SCRUM-14: sign-in through Clerk (SI-06). Clerk shows the e-mail and password
        form and handles "Forgot password?". After sign-in the app opens under /app/. -->
@@ -28,4 +31,5 @@
       .catch(() => { document.getElementById('message').textContent = t.failed; });
   </script>
 </body>
+
 </html>

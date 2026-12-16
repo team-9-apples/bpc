@@ -1,12 +1,15 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/css/style.css">
   <title>BizPartnerCheck – Create account</title>
   <script src="/i18n.js"></script>
   <script src="/clerk.js"></script>
 </head>
+
 <body>
   <!-- SCRUM-104: Clerk sign-up for people who already have a user here but no
        Clerk account yet, e.g. the Super Admin from the setup script. New
@@ -31,4 +34,5 @@
       .catch(() => { document.getElementById('message').textContent = t.failed; });
   </script>
 </body>
+
 </html>
