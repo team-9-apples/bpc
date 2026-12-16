@@ -7,7 +7,7 @@ CLERK_PUBLISHABLE_KEY=pk_test_...
 CLERK_SECRET_KEY=sk_test_...
 
 
-#Adapter timeout time
+#Adapter timeout time, cannot be over 10s due to the inbuilt timeout of the adapters
 TIMEOUT_MS=10000
 
 # VIES REST service of the European Commission (SI-01).
