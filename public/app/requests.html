@@ -13,19 +13,118 @@
 
 <body>
   <!-- SCRUM-32: only Review Users and Organisation Admins get this page (src/pages.js).
-       Shows GET /api/requests, which only returns the caller's own organisation. -->
+       Shows GET /api/requests, which only returns the caller's own organisation.
+       SCRUM-117: internal IDs (userId, apiTokenId) are not shown; the request
+      number and the details link stay, and the status is shown as a word.
+      SCRUM-116: dates and times are shown in Vienna local time
+      (e.g. 03.12.2026, 10:52); the API keeps UTC.
+      SCRUM-102: the list can be searched by VAT number, FN or company name and
+      filtered by status, requesting user and date range (GET /api/requests?...). -->
   <header id="app-header"></header>
   <main>
     <h1 id="title"></h1>
+
+    <form id="search-form">
+      <label><span data-text="search"></span> <input name="q" type="search" maxlength="100" autocomplete="off"></label>
+      <label><span data-text="state"></span> <select name="state"></select></label>
+      <label><span data-text="user"></span> <select name="user"></select></label>
+      <label><span data-text="from"></span> <input name="from" type="date"></label>
+      <label><span data-text="to"></span> <input name="to" type="date"></label>
+      <button type="submit" data-text="submit"></button>
+      <button type="reset" data-text="reset"></button>
+    </form>
+
     <div id="content"></div>
   </main>
 
   <script>
-    const { t, start, showList } = appShell;
+    const { t, start, table, el } = appShell;
     document.getElementById('title').textContent = t.pages['requests'];
     start();
-    showList(document.getElementById('content'), '/api/requests', 'requests', r => `/app/request.html?id=${encodeURIComponent(r.id)}`);
+
+   // SCRUM-116: a UTC time from the API in Vienna local time, e.g. 03.12.2026, 10:52.
+   // Summer and winter time are handled by the time zone. No time -> empty cell.
+   const VIENNA_TIME = new Intl.DateTimeFormat('de-AT', {
+     timeZone: 'Europe/Vienna', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
+   });
+   const localTime = (utc) => (utc ? VIENNA_TIME.format(new Date(utc)) : '');
+
+    // SCRUM-117: only the columns a Review User needs, without internal IDs.
+    // A running request has no overall status yet, so it shows 'Running'.
+    const toRow = (r) => ({
+      id: r.id,
+      requestedBy: r.requestedBy,
+      vat: r.vat,
+      fn: r.fn,
+      overallStatus: t.overallStatuses[r.overallStatus] ?? t.statuses[r.status] ?? r.status,
+     startedAt: localTime(r.startedAt),
+    completedAt: localTime(r.completedAt),
+    });
+    const linkFor = (row) => `/app/request.html?id=${encodeURIComponent(row.id)}`;
+
+    // SCRUM-102: the search form. Its texts come from /i18n.js.
+    const texts = t.requestList;
+    for (const node of document.querySelectorAll('[data-text]')) node.textContent = texts[node.dataset.text];
+    const form = document.getElementById('search-form');
+
+    // Status filter: running, or one of the overall statuses (src/tenant.js REQUEST_STATES).
+    const option = (value, text) => el('option', { value, textContent: text });
+    form.state.replaceChildren(
+      option('', texts.any),
+      option('RUNNING', t.statuses.RUNNING),
+      ...['COMPLETE', 'INCOMPLETE', 'ISSUE_FOUND'].map((s) => option(s, t.overallStatuses[s])),
+    );
+    form.user.replaceChildren(option('', texts.any));
+
+    // The form as URL parameters; empty fields are left out. A date covers the
+    // whole day in the browser's time zone (Vienna for our users), sent as UTC.
+    function searchUrl() {
+      const params = new URLSearchParams();
+      const q = form.q.value.trim();
+      if (q) params.set('q', q);
+      if (form.state.value) params.set('state', form.state.value);
+      if (form.user.value) params.set('user', form.user.value);
+      if (form.from.value) params.set('from', new Date(`${form.from.value}T00:00`).toISOString());
+      if (form.to.value) {
+        const dayAfter = new Date(`${form.to.value}T00:00`);
+        dayAfter.setDate(dayAfter.getDate() + 1);
+        params.set('to', dayAfter.toISOString());
+      }
+      const query = params.toString();
+      return query ? `/api/requests?${query}` : '/api/requests';
+    }
+
+    // The user filter lists everyone who started a request, taken from the
+    // first, unfiltered list (Review Users may not read /api/users).
+    function fillUsers(requests) {
+      const names = new Map(requests.map((r) => [r.userId, r.requestedBy]));
+      const sorted = [...names].sort((a, b) => a[1].localeCompare(b[1]));
+      form.user.replaceChildren(option('', texts.any), ...sorted.map(([id, name]) => option(String(id), name)));
+    }
+
+    async function loadList(url = '/api/requests') {
+      const content = document.getElementById('content');
+      content.replaceChildren(t.loading);
+      const response = await fetch(url).catch(() => null);
+      if (response?.status === 400) return content.replaceChildren(el('p', { textContent: texts.invalid }));
+      if (!response?.ok) return content.replaceChildren(el('p', { textContent: t.error }));
+      const { requests = [] } = await response.json().catch(() => ({}));
+      if (url === '/api/requests') fillUsers(requests);
+      if (!requests.length && url !== '/api/requests') return content.replaceChildren(el('p', { textContent: texts.noMatch }));
+      content.replaceChildren(table(requests.map(toRow), linkFor));
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      loadList(searchUrl());
+    });
+    // "Show all" empties the form first, then loads the whole list again.
+    form.addEventListener('reset', () => setTimeout(() => loadList(), 0));
+    loadList();
   </script>
 </body>
+<<<<<<< HEAD
 
+=======
+>>>>>>> main
 </html>

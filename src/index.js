@@ -10,7 +10,7 @@ import { getRequestRecord, runAndSaveChecks, startCheck } from './check-request.
 import { languageOf } from './language.js';
 import { mayOpen, pagesFor } from './pages.js';
 import { registerOrganisation } from './registration.js';
-import { getToken, getUser, listRequests, listTokens, listUsers, parseId } from './tenant.js';
+import { getToken, getUser, listRequests, listTokens, listUsers, parseId, requestFilters } from './tenant.js';
 import { createUser, removeUser } from './users.js';
 
 function json(body, status = 200) {
@@ -207,7 +207,13 @@ async function readRoute(request, env, kind, idText) {
   const deps = { db: env.DB };
   if (idText === undefined) {
     if (!listRoles.includes(role)) return json({ error: 'FORBIDDEN' }, 403);
-    return json({ [kind]: await list(deps, organisationId) });
+    // SCRUM-102: the request list takes a search and filters (?q=&state=&user=&from=&to=).
+    let filters = {};
+    if (kind === 'requests') {
+      filters = requestFilters(new URL(request.url).searchParams);
+      if (!filters) return json({ error: 'INVALID_FILTER' }, 400);
+    }
+    return json({ [kind]: await list(deps, organisationId, filters) });
   }
 
   // 404 for an ID of another organisation, the same as for an ID that does not exist.
