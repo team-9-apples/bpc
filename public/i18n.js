@@ -61,6 +61,7 @@
       who: (u, role) => `Logged in as ${u.firstName} ${u.lastName} (${role}).`,
       notRegistered: 'This account does not belong to a registered organisation yet.',
       logout: 'Log out',
+      switchLanguage: 'Deutsch',   // in en
       forbidden: 'Your role is not allowed to open that page.',
       noPages: 'There are no pages for your role.',
       pages: {
@@ -306,6 +307,7 @@
       who: (u, role) => `Angemeldet als ${u.firstName} ${u.lastName} (${role}).`,
       notRegistered: 'Dieses Konto gehört noch zu keiner registrierten Organisation.',
       logout: 'Abmelden',
+      switchLanguage: 'English',   // in de
       forbidden: 'Ihre Rolle darf diese Seite nicht öffnen.',
       noPages: 'Für Ihre Rolle gibt es keine Seiten.',
       pages: {
@@ -492,9 +494,19 @@
   };
 
   // UI-03: the browser language, German for any 'de-…', otherwise English.
-  // SCRUM-37 (UI-04) will let the user override this.
-  const lang = (navigator.language ?? '').toLowerCase().startsWith('de') ? 'de' : 'en';
+  // UI-04: a language the user picked in the header wins over the browser.
+  const STORED = 'bpc-lang';
+  let picked = null;
+  try { picked = localStorage.getItem(STORED); } catch { /* storage blocked: use the browser */ }
+  const browserLang = (navigator.language ?? '').toLowerCase().startsWith('de') ? 'de' : 'en';
+  const lang = picked === 'de' || picked === 'en' ? picked : browserLang;
   document.documentElement.lang = lang;
 
-  window.i18n = { lang, t: TEXTS[lang], TEXTS };
+  // Saves the choice and reloads, so every text on the page is redrawn.
+  function setLang(next) {
+    try { localStorage.setItem(STORED, next); } catch { /* not saved, still switches once */ }
+    location.reload();
+  }
+
+  window.i18n = { lang, t: TEXTS[lang], TEXTS, setLang };
 })();
