@@ -194,10 +194,11 @@ main.auth {
     text-align: center;
 }
 
-main.auth #sign-in,
-main.auth #sign-up {
-    display: flex;
-    justify-content: center;
+/* the Clerk card is centred by itself: centring the whole container also
+   counts the extra elements Clerk adds next to the card, which pushed it left */
+main.auth .cl-rootBox,
+main.auth .cl-cardBox {
+    margin-inline: auto;
 }
 
 /* registration: one narrow centred column */
