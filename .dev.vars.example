@@ -15,7 +15,7 @@ VIES_TEST_URL=https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-test
 # Production: https://www.sozialversicherung.at/agh-ws-prod/DienstgeberAbfrageWS_3_0
 # Test system with fixed test data (e.g. ATU12345676 is on the list for
 # Stichtag 2014-07-01 to 2014-08-31): https://www.sozialversicherung.at/agh-ws-tt/DienstgeberAbfrageWS_3_0
-HFU_URL=https://www.sozialversicherung.at/agh-ws-prod/DienstgeberAbfrageWS_3_0
+HFU_URL=https://www.sozialversicherung.at/agh-extern/services/DienstgeberAbfrageWS_3_0
 # UID of the asking party (uidAuftraggeber). The service requires it.
 # Customer decision (17 Nov 2026): use the test UID ATU12345678.
 HFU_REQUESTER_UID=ATU12345678
