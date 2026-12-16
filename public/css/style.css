@@ -4,66 +4,181 @@
 
 /* 1. TOKENS – change values here, everything else follows */
 :root {
-  /* colours – every text colour is ≥ 4.5:1 on white */
-  --bg:           #ffffff;
-  --surface:      #f5f7fa;  /* panels, table headers */
-  --border:       #d0d7de;
-  --text:         #1f2933;  /* ~14:1 */
-  --text-muted:   #52606d;  /* ~6.4:1 */
-  --primary:      #1d4ed8;  /* links + buttons, ~6.7:1 (white on it too) */
-  --primary-dark: #1e3a8a;  /* hover */
-  --error:        #b91c1c;  /* ~6.5:1 */
-  --success:      #166534;  /* ~7.1:1 */
+    /* colours – every text colour is ≥ 4.5:1 on white */
+    --bg: #ffffff;
+    --surface: #f5f7fa;
+    /* panels, table headers */
+    --border: #d0d7de;
+    --text: #1f2933;
+    /* ~14:1 */
+    --text-muted: #52606d;
+    /* ~6.4:1 */
+    --primary: #1d4ed8;
+    /* links + buttons, ~6.7:1 (white on it too) */
+    --primary-dark: #1e3a8a;
+    /* hover */
+    --error: #b91c1c;
+    /* ~6.5:1 */
+    --success: #166534;
+    /* ~7.1:1 */
 
-  /* type */
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --text-sm:   0.875rem;
-  --text-base: 1rem;
-  --text-lg:   1.25rem;
-  --text-xl:   1.75rem;
+    /* type */
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.25rem;
+    --text-xl: 1.75rem;
 
-  /* spacing */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 1rem;
-  --space-4: 1.5rem;
-  --space-5: 2.5rem;
+    /* spacing */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 1rem;
+    --space-4: 1.5rem;
+    --space-5: 2.5rem;
 
-  --radius: 6px;
-  --max-width: 1100px;
+    --radius: 6px;
+    --max-width: 1100px;
 }
 
 /* 2. BASE – applies to every page */
-*, *::before, *::after { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: var(--font);
-  font-size: var(--text-base);
-  line-height: 1.5;
-  color: var(--text);
-  background: var(--bg);
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 
-h1, h2, h3 { line-height: 1.25; margin: 0 0 var(--space-3); }
-h1 { font-size: var(--text-xl); }
-h2 { font-size: var(--text-lg); }
-h3 { font-size: var(--text-base); }
-p  { margin: 0 0 var(--space-3); }
+body {
+    margin: 0;
+    font-family: var(--font);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--bg);
+}
 
-a       { color: var(--primary); }
-a:hover { color: var(--primary-dark); }
+h1,
+h2,
+h3 {
+    line-height: 1.25;
+    margin: 0 0 var(--space-3);
+}
 
-img { max-width: 100%; height: auto; } /* no sideways scrolling on phones */
+h1 {
+    font-size: var(--text-xl);
+}
+
+h2 {
+    font-size: var(--text-lg);
+}
+
+h3 {
+    font-size: var(--text-base);
+}
+
+p {
+    margin: 0 0 var(--space-3);
+}
+
+a {
+    color: var(--primary);
+}
+
+a:hover {
+    color: var(--primary-dark);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* no sideways scrolling on phones */
 
 /* keyboard users can see where they are */
-:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+}
 
 /* 3. PAGE WRAPPER – wrap each page's content in <main class="container"> */
 .container {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: var(--space-4) var(--space-3);
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-3);
 }
 
-.text-muted { color: var(--text-muted); }
+.text-muted {
+    color: var(--text-muted);
+}
+
+/* 4. HEADER – built by app-shell.js */
+#app-header {
+    display: flex;
+    flex-wrap: wrap;
+    /* on a phone the right part drops below */
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.app-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+}
+
+.app-nav a {
+    text-decoration: none;
+    padding: var(--space-1) 0;
+}
+
+.app-nav a:hover {
+    text-decoration: underline;
+}
+
+.app-nav a[aria-current="page"] {
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.app-name {
+    font-weight: 700;
+    color: var(--text);
+    margin-right: var(--space-2);
+}
+
+.app-account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.app-user {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+}
+
+/* 5. MAIN – the app pages use a plain <main>, so it gets the page width here */
+main {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-3);
+}
+
+/* 6. FOOTER – added by app-shell.js */
+.app-footer {
+    border-top: 1px solid var(--border);
+    padding: var(--space-3);
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+.app-footer p {
+    margin: 0;
+}

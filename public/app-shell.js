@@ -46,18 +46,47 @@
     return { user, pages };
   }
 
+  // UI-05: one header on every page – app name and the pages for this role on
+  // the left; user name, language switch and log-out on the right.
   function renderHeader(user, pages) {
     const header = document.getElementById('app-header');
     if (!header) return;
-    const nav = el('nav', {}, [el('a', { href: '/app/', textContent: t.appName })]);
-    for (const page of pages) nav.append(' | ', el('a', { href: page.path, textContent: t.pages[page.name] ?? page.name }));
-    const who = el('p', { textContent: user ? t.who(user, t.roles[user.role] ?? user.role) : t.notRegistered });
+
+    const nav = el('nav', { className: 'app-nav' }, [
+      el('a', { href: '/app/', className: 'app-name', textContent: t.appName }),
+    ]);
+    for (const page of pages) {
+      const link = el('a', { href: page.path, textContent: t.pages[page.name] ?? page.name });
+      if (location.pathname === page.path) link.setAttribute('aria-current', 'page'); // marks the open page
+      nav.append(link);
+    }
+
+    const who = el('span', {
+      className: 'app-user',
+      textContent: user ? t.who(user, t.roles[user.role] ?? user.role) : t.notRegistered,
+    });
+
+    // UI-04: switches to the other language.
+    const other = lang === 'de' ? 'en' : 'de';
+    const language = el('button', { type: 'button', lang: other, textContent: t.switchLanguage });
+    language.addEventListener('click', () => window.i18n.setLang(other));
+
     const logout = el('button', { type: 'button', textContent: t.logout });
     logout.addEventListener('click', async () => {
       const clerk = await clerkReady;
       await clerk.signOut({ redirectUrl: '/login' });
     });
-    header.replaceChildren(nav, who, logout);
+
+    header.replaceChildren(nav, el('div', { className: 'app-account' }, [who, language, logout]));
+    renderFooter();
+  }
+
+  // UI-05: the same footer on every page. Added here, so the pages need no change.
+  function renderFooter() {
+    if (document.querySelector('.app-footer')) return;
+    document.body.append(el('footer', { className: 'app-footer' }, [
+      el('p', { textContent: t.appName }),
+    ]));
   }
 
   // A table with one column per field of the first row; linkFor(row) adds a details link.
